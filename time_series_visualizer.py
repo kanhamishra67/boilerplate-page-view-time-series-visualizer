@@ -5,18 +5,21 @@ from pandas.plotting import register_matplotlib_converters
 register_matplotlib_converters()
 
 # Import data (Make sure to parse dates. Consider setting index column to 'date'.)
-df = None
+df = pd.read_csv('fcc-forum-pageviews.csv', parse_dates=['date'], index_col='date')
 
+lower_limit = df['value'].quantile(0.025)
+upper_limit = df['value'].quantile(0.975)
 # Clean data
-df = None
+df = df[(df['value'] >= lower_limit) & (df['value'] <= upper_limit)]
 
 
 def draw_line_plot():
     # Draw line plot
-
-
-
-
+    fig, ax = plt.subplots(figsize=(12, 6))
+    ax.plot(df.index, df['value'], color='red', linewidth=1)
+    ax.set_title('Daily page views of the freeCodeCamp forum')
+    ax.set_xlabel('Date')
+    ax.set_ylabel('Page views')
 
     # Save image and return fig (don't change this part)
     fig.savefig('line_plot.png')
@@ -24,13 +27,24 @@ def draw_line_plot():
 
 def draw_bar_plot():
     # Copy and modify data for monthly bar plot
-    df_bar = None
+    df_bar = df.copy()
+    
+    df_bar['year'] = df_bar.index.year
+    df_bar['month']= df_bar.index.month
+    
+    df_bar = df_bar.groupby(['year','month'])['value'].mean
+    
+    df_bar = df_bar.unstack()
 
     # Draw bar plot
-
-
-
-
+    fig = df_bar.plot(kind='bar', figsize=(10,6)).figure
+    
+    ax = fig.gca()
+    ax.set_xlabel('Years')
+    ax.set_ylabel('Average Page Views')
+    ax.legend(title=months)
+    fig.tight_layout()
+    
 
     # Save image and return fig (don't change this part)
     fig.savefig('bar_plot.png')
